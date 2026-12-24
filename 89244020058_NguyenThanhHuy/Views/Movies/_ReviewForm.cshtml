@@ -1,0 +1,31 @@
+@model _89244020058_NguyenThanhHuy.Models.Review
+
+<form asp-controller="Movies" asp-action="AddReview" method="post" class="card page-card review-form">
+    <div class="card-body p-4">
+        <input asp-for="MovieID" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="mb-3">
+            <label asp-for="ReviewerName" class="form-label"></label>
+            <input asp-for="ReviewerName" class="form-control" autocomplete="name" placeholder="Tên hiển thị của bạn" />
+            <span asp-validation-for="ReviewerName" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Rating" class="form-label"></label>
+            <select asp-for="Rating" class="form-select">
+                <option value="">-- Chọn số sao --</option>
+                <option value="5">★★★★★ · Tuyệt vời</option>
+                <option value="4">★★★★☆ · Rất hay</option>
+                <option value="3">★★★☆☆ · Bình thường</option>
+                <option value="2">★★☆☆☆ · Chưa tốt</option>
+                <option value="1">★☆☆☆☆ · Không thích</option>
+            </select>
+            <span asp-validation-for="Rating" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Comment" class="form-label"></label>
+            <textarea asp-for="Comment" class="form-control" rows="4" placeholder="Chia sẻ cảm nhận của bạn về bộ phim"></textarea>
+            <span asp-validation-for="Comment" class="text-danger small"></span>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Gửi đánh giá</button>
+    </div>
+</form>

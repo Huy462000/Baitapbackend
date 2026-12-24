@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Bảo mật & CSDL local không đẩy lên GitHub
+appsettings.json
+appsettings.Development.json
+app.db

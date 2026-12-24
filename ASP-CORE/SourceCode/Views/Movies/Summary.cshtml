@@ -1,0 +1,8 @@
+@model _89244020058_NguyenThanhHuy.Models.HoaDon
+
+<a class="nav-link cart-link d-flex align-items-center gap-2 ms-lg-3"
+   asp-controller="Movies" asp-action="Cart" aria-label="Mở giỏ hàng">
+    <span class="cart-icon">🛒</span>
+    <span>Giỏ hàng</span>
+    <span class="cart-count">@Model.ChiTietHoaDons.Sum(item => item.SoLuong)</span>
+</a>

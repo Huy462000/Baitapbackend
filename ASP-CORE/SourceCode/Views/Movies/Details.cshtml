@@ -1,0 +1,125 @@
+@model _89244020058_NguyenThanhHuy.Models.MovieDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Movie.Title;
+    var displayedRating = (int)Math.Round(Model.Movie.Rated, MidpointRounding.AwayFromZero);
+}
+
+<div class="row g-4 align-items-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="detail-poster card">
+            <img src="@(string.IsNullOrWhiteSpace(Model.Movie.PicturePath) ? "/images/no-image.jpg" : Model.Movie.PicturePath)"
+                 alt="Poster phim @Model.Movie.Title" />
+        </div>
+    </div>
+    <div class="col-md-7 col-lg-8">
+        <span class="badge genre-badge mb-3">@(Model.Movie.GenreObj?.Name ?? "Chưa phân loại")</span>
+        <h1 class="display-6 fw-bold">@Model.Movie.Title</h1>
+        <div class="d-flex flex-wrap gap-3 text-secondary mb-3">
+            <span class="detail-rating-stars" aria-label="Đánh giá trung bình @Model.Movie.Rated trên 5 sao">
+                @for (var star = 1; star <= 5; star++)
+                {
+                    <span class="@(star <= displayedRating ? "is-filled" : "")">★</span>
+                }
+            </span>
+            <span class="movie-rating">@Model.Movie.Rated.ToString("0.0") / 5</span>
+            <span>@Model.Reviews.Count lượt đánh giá</span>
+            <span>Khởi chiếu @Model.Movie.ReleaseDate.ToString("dd/MM/yyyy")</span>
+        </div>
+        <p class="lead text-secondary">@Model.Movie.Summary</p>
+        <div class="movie-price fs-3 my-4">@Model.Movie.Price.ToString("N0") <span>₫</span></div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary btn-lg" asp-action="AddToCart" asp-route-id="@Model.Movie.ID">Mua vé / Thêm vào giỏ</a>
+            <a class="btn btn-outline-secondary btn-lg" asp-action="Index">Quay lại danh sách</a>
+        </div>
+    </div>
+</div>
+
+<section class="review-section mt-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="section-heading mb-3">
+                <span class="eyebrow">CHIA SẺ CẢM NHẬN</span>
+                <h2 class="h4 mb-0">Đánh giá phim</h2>
+            </div>
+            @if (TempData["ReviewSuccess"] is string successMessage)
+            {
+                <div class="alert alert-success rounded-3">@successMessage</div>
+            }
+            <partial name="_ReviewForm" model="Model.ReviewDraft" />
+        </div>
+        <div class="col-lg-7">
+            <div class="section-heading mb-3">
+                <span class="eyebrow">CỘNG ĐỒNG HUY CINEMA</span>
+                <h2 class="h4 mb-0">Nhận xét của khán giả <span class="text-secondary fs-6">(@Model.Reviews.Count)</span></h2>
+            </div>
+            @if (Model.Reviews.Count == 0)
+            {
+                <div class="empty-state text-center py-4">
+                    <p class="text-secondary mb-0">Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ cảm nhận!</p>
+                </div>
+            }
+            else
+            {
+                <div class="review-list">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <article class="review-card">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                <div>
+                                    <h3 class="h6 fw-bold mb-1">@review.ReviewerName</h3>
+                                    <span class="review-stars" aria-label="@review.Rating trên 5 sao">
+                                        @for (var star = 1; star <= 5; star++)
+                                        {
+                                            <span class="@(star <= review.Rating ? "is-filled" : "")">★</span>
+                                        }
+                                    </span>
+                                </div>
+                                <time class="small text-secondary" datetime="@review.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss")">
+                                    @review.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                </time>
+                            </div>
+                            <p class="review-comment mb-0 mt-3">@review.Comment</p>
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@if (Model.RecommendedMovies.Count > 0)
+{
+    <section class="mt-5">
+        <div class="section-heading mb-3">
+            <span class="eyebrow">CÓ THỂ BẠN SẼ THÍCH</span>
+            <h2 class="h4 mb-0">Phim đề xuất cho bạn</h2>
+        </div>
+        <div class="row row-cols-2 row-cols-lg-4 g-3">
+            @foreach (var item in Model.RecommendedMovies)
+            {
+                <div class="col">
+                    <article class="card featured-card h-100">
+                        <a asp-action="Details" asp-route-id="@item.ID" class="featured-poster-wrap">
+                            <img class="featured-poster" src="@(string.IsNullOrWhiteSpace(item.PicturePath) ? "/images/no-image.jpg" : item.PicturePath)"
+                                 alt="Poster phim @item.Title" />
+                            <span class="badge genre-badge">@(item.GenreObj?.Name ?? "Chưa phân loại")</span>
+                        </a>
+                        <div class="card-body d-flex flex-column p-3">
+                            <div class="movie-rating mb-1">★ @item.Rated.ToString("0.0") / 5</div>
+                            <h3 class="h6 featured-title mb-2">@item.Title</h3>
+                            <div class="d-flex align-items-center justify-content-between gap-2 mt-auto">
+                                <span class="fw-bold text-nowrap">@item.Price.ToString("N0") ₫</span>
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.ID">Chi tiết</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

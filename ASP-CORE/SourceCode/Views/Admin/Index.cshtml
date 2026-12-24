@@ -1,0 +1,178 @@
+@model _89244020058_NguyenThanhHuy.Models.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Quản trị";
+}
+
+<div class="section-heading d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <span class="eyebrow">TỔNG QUAN HỆ THỐNG</span>
+        <h1 class="h2 mb-1">Bảng điều khiển</h1>
+        <p class="text-secondary mb-0">Theo dõi phim, thể loại và đơn hàng của rạp.</p>
+    </div>
+
+    <a class="btn btn-primary" asp-controller="Movies" asp-action="Create">＋ Thêm phim mới</a>
+</div>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-5">
+    <div class="col">
+        <div class="card stat-card h-100">
+            <div class="card-body"><span class="stat-label">Tổng số phim</span><strong class="stat-value">@Model.TotalMovies</strong><span class="stat-icon">🎬</span></div>
+        </div>
+
+    </div>
+    <div class="col">
+        <div class="card stat-card h-100">
+            <div class="card-body"><span class="stat-label">Tổng thể loại</span><strong class="stat-value">@Model.TotalGenres</strong><span class="stat-icon">🏷</span></div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card stat-card h-100">
+            <div class="card-body"><span class="stat-label">Tổng đơn hàng</span><strong class="stat-value">@Model.TotalOrders</strong><span class="stat-icon">🧾</span></div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card stat-card stat-revenue h-100">
+            <div class="card-body"><span class="stat-label">Tổng doanh thu</span><strong class="stat-value">@Model.TotalRevenue.ToString("N0") <small>₫</small></strong><span class="stat-icon">💰</span></div>
+        </div>
+    </div>
+</div>
+
+<section class="admin-section mb-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div>
+            <span class="eyebrow">KHO PHIM</span>
+            <h2 class="h4 mb-0">Quản lý phim</h2>
+        </div>
+        <a class="btn btn-sm btn-outline-primary" asp-controller="Movies" asp-action="Create">＋ Thêm mới</a>
+    </div>
+    <div class="card page-card">
+        <div class="table-responsive">
+            <table class="table admin-table align-middle mb-0">
+                <thead>
+                    <tr><th>Phim</th><th>Thể loại</th><th>Giá vé</th><th>Ngày phát hành</th><th class="text-end">Thao tác</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var movie in Model.Movies)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img class="admin-thumb" src="@(string.IsNullOrWhiteSpace(movie.PicturePath) ? "/images/no-image.jpg" : movie.PicturePath)" alt="" />
+                                    <span class="fw-semibold">@movie.Title</span>
+                                </div>
+                            </td>
+                            <td>@(movie.GenreObj?.Name ?? "Chưa phân loại")</td>
+                            <td class="text-nowrap">@movie.Price.ToString("N0") ₫</td>
+                            <td class="text-nowrap">@movie.ReleaseDate.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a class="btn btn-sm btn-outline-secondary" asp-controller="Movies" asp-action="Edit" asp-route-id="@movie.ID">Sửa</a>
+                                    <a class="btn btn-sm btn-outline-danger" asp-controller="Movies" asp-action="Delete" asp-route-id="@movie.ID">Xóa</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Movies.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-center text-secondary py-4">Chưa có phim trong hệ thống.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4">
+    <section class="col-lg-5">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+            <div>
+                <span class="eyebrow">PHÂN LOẠI</span>
+                <h2 class="h4 mb-0">Thể loại</h2>
+            </div>
+            <a class="btn btn-sm btn-outline-primary" asp-controller="Genres" asp-action="Index">Quản lý thể loại</a>
+        </div>
+        <div class="card page-card">
+            <div class="table-responsive">
+                <table class="table admin-table mb-0">
+                    <thead><tr><th>Tên thể loại</th><th class="text-end">Phim</th></tr></thead>
+                    <tbody>
+                        @foreach (var genre in Model.Genres)
+                        {
+                            <tr><td>@genre.Name</td><td class="text-end">@genre.Movies?.Count</td></tr>
+                        }
+                        @if (Model.Genres.Count == 0)
+                        {
+                            <tr><td colspan="2" class="text-center text-secondary py-4">Chưa có thể loại.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="col-lg-7">
+        <div class="mb-3">
+            <span class="eyebrow">GIAO DỊCH</span>
+            <h2 class="h4 mb-0">Đơn hàng gần đây</h2>
+        </div>
+        <div class="card page-card">
+            <div class="table-responsive">
+                <table class="table admin-table align-middle mb-0">
+                    <thead><tr><th>Mã đơn</th><th>Ngày lập</th><th class="text-end">Tổng tiền</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var order in Model.Orders)
+                        {
+                            <tr>
+                                <td class="fw-semibold">#@order.MaHoaDon</td>
+                                <td>@order.NgayLap.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-end text-nowrap">@order.TongTien.ToString("N0") ₫</td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="OrderDetails" asp-route-id="@order.MaHoaDon">Chi tiết</a></td>
+                            </tr>
+                        }
+                        @if (Model.Orders.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-center text-secondary py-4">Chưa có đơn hàng.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+<section class="mt-5">
+    <div class="section-heading mb-3">
+        <span class="eyebrow">PHẢN HỒI KHÁN GIẢ</span>
+        <h2 class="h4 mb-0">Đánh giá và bình luận</h2>
+    </div>
+    <div class="card page-card">
+        <div class="table-responsive">
+            <table class="table admin-table align-middle mb-0">
+                <thead><tr><th>Phim</th><th>Người đánh giá</th><th>Đánh giá</th><th>Bình luận</th><th>Ngày gửi</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@(review.Movie?.Title ?? "Phim không còn tồn tại")</td>
+                            <td class="text-nowrap">@review.ReviewerName</td>
+                            <td class="text-nowrap"><span class="movie-rating">★ @review.Rating / 5</span></td>
+                            <td class="review-admin-comment">@review.Comment</td>
+                            <td class="text-nowrap">@review.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <form asp-action="DeleteReview" asp-route-id="@review.ID" method="post"
+                                      onsubmit="return confirm('Bạn có chắc muốn xóa đánh giá này?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Reviews.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-center text-secondary py-4">Chưa có đánh giá nào.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

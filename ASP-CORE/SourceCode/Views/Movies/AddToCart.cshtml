@@ -1,0 +1,56 @@
+@model _89244020058_NguyenThanhHuy.Models.HoaDon
+
+@{
+    ViewBag.Title = "Giỏ hàng";
+}
+
+<div class="section-heading mb-4">
+    <span class="eyebrow">ĐẶT VÉ DỄ DÀNG</span>
+    <h1 class="h2 mb-1">Giỏ hàng của bạn</h1>
+    <p class="text-secondary mb-0">Kiểm tra phim và số lượng trước khi thanh toán.</p>
+</div>
+
+<div class="card page-card">
+<div class="table-responsive">
+<table id="cartTable" class="table align-middle mb-0">
+    <thead>
+        <tr>
+            <th>Số lượng</th>
+            <th>Sản phẩm</th>
+            <th class="text-end">Giá vé</th>
+            <th class="text-end">Thành tiền</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var hoaDonChiTiet in Model.ChiTietHoaDons)
+        {
+            <tr>
+                <td class="text-center">@hoaDonChiTiet.SoLuong</td>
+                <td class="text-start">@hoaDonChiTiet.MovieObj.Title</td>
+                <td class="text-end">@hoaDonChiTiet.MovieObj.Price.ToString("N0") ₫</td>
+                <td class="text-end fw-semibold">@((hoaDonChiTiet.SoLuong * hoaDonChiTiet.MovieObj.Price).ToString("N0")) ₫</td>
+                <td>
+                    <a class="btn btn-sm btn-warning" asp-action="RemoveFromCart"
+                       asp-route-maMovies="@hoaDonChiTiet.MaMovie">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="3" class="text-end fw-bold">Tổng cộng:</td>
+            <td class="text-end fw-bold text-primary">@Model.TongTien.ToString("N0") ₫</td>
+        </tr>
+    </tfoot>
+</table>
+</div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between gap-2 mt-4">
+    <a class="btn btn-outline-secondary" asp-action="Index">← Tiếp tục chọn phim</a>
+    @if (Model.ChiTietHoaDons.Any())
+    {
+        <a class="btn btn-primary btn-lg" asp-action="Checkout">Tiến hành thanh toán</a>
+    }
+</div>
